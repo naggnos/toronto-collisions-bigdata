@@ -87,22 +87,32 @@ ln -s "/path/to/existing/data/raw" data/raw      # or: export BD_RAW=/path/to/ex
 
 ### 4. Run
 
-| Step | What it does | Approx. time* |
+```bash
+python scripts/run_pipeline.py --stage check      # Java, packages and data present?
+python scripts/run_pipeline.py --stage prep       # notebooks 00-01   (about 20 min)
+python scripts/run_pipeline.py --stage analysis   # notebooks 03-06   (about 1 h)
+python scripts/run_pipeline.py --stage e4         # E4 pilot + 132 timed runs (a few hours, resumable)
+python scripts/run_pipeline.py --stage report     # notebooks 02, 07 and the experiment record
+```
+
+`--stage all` runs everything in this order. Each notebook is executed in place, so its outputs are saved in the `.ipynb` file. Close other heavy programs while E4 runs.
+
+| Notebook | Content | D2 section |
 |---|---|---|
-| `notebooks/00_manifest_and_parquet.ipynb` | manifest check; clean collisions; composite weather; WYS → Parquet | 15 min |
-| `notebooks/01_data_quality_eda.ipynb` | data-quality issues and EDA figures | 3 min |
-| `notebooks/02_e4_tool_comparison.ipynb` (first cells) | shared inputs for E4 | 2 min |
-| `python scripts/run_e4.py --pilot` then `python scripts/run_e4.py` | **E4**: 132 timed runs (resumable) | a few hours |
-| `notebooks/02_e4_tool_comparison.ipynb` (rest) | E4 tables, figures and tool selection | 1 min |
-| `notebooks/03_pipeline.ipynb` | Spark pipeline: sign-hour metrics, panels, spatial joins, Bike Share | 30 min |
-| `notebooks/04_e1_weather_collisions.ipynb` | **E1**: frequency (Poisson/NB) and severity (logistic, GBT, PyTorch) | 10 min |
-| `notebooks/05_e2_speed.ipynb` | **E2**: speed fixed-effects models; speed–collision NB | 10 min |
-| `notebooks/06_e3_exposure.ipynb` | **E3**: cyclist collisions per trip | 10 min |
-| `notebooks/07_robustness.ipynb` | robustness checks; hypotheses H1–H4 summary | 10 min |
+| `00_manifest_and_parquet` | manifest check; clean collisions; composite weather; WYS → Parquet; E4 shared inputs | §2 |
+| `01_data_quality_eda` | data-quality issues and EDA figures | §2 |
+| `02_e4_tool_comparison` | **E4**: tables, figures, tool selection, 50% vs 100% comparison | §6 |
+| `03_pipeline` | Spark pipeline: sign-hour metrics, panels, spatial joins, Bike Share | §3 |
+| `04_e1_weather_collisions` | **E1**: frequency (Poisson/NB) and severity (logistic, GBT, PyTorch) | §4, §5 |
+| `05_e2_speed` | **E2**: speed fixed-effects models; speed–collision NB | §5 |
+| `06_e3_exposure` | **E3**: cyclist collisions per trip | §5 |
+| `07_robustness` | robustness checks; hypotheses H1–H4 | §5, §7 |
 
-\*on the hardware above. Run E4 from a terminal with no other heavy programs open.
+### 5. Experiment record
 
-Figures are written to `results/figures/` and tables to `results/tables/`.
+- `results/log/experiment_log.jsonl`: one line per run (time, git commit, step, duration, key metrics, outputs)
+- `results/EXPERIMENT_RECORD.md`: the record organised by the Deliverable 2 sections, rebuilt with `python scripts/make_experiment_record.py`
+- `results/tables/`, `results/figures/`, `results/e4/runs.csv`: all numbers and figures used in the report
 
 ### Notes on scope
 
