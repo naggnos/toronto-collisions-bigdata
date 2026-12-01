@@ -137,7 +137,7 @@ if m0:
         "collision records (all years)": f"{m0['collisions_all_years']:,}",
         "collision records 2014–2025": f"{m0['collisions_2014_2025']:,}",
         "composite weather city-hours": f"{m0['weather_city_hours']:,}",
-        "WYS speed-bin rows 2023–2025": ", ".join(f"{y}: {int(n):,}" for y, n in wys_rows.items() if y != ""),
+        f"WYS speed-bin rows {cfg['speed_years'][0]}–{cfg['speed_years'][-1]}": ", ".join(f"{y}: {int(n):,}" for y, n in wys_rows.items() if y != ""),
         "WYS signs with locations": f"{m0['wys_signs']:,}"}}), digits=0))
 else:
     S.append("_not run yet_\n")
@@ -158,7 +158,7 @@ S.append("\n### 2.3 Exploratory analysis\n")
 S.append("**Collisions per city-hour by weather (unadjusted)**\n\n" + t("collisions_per_hour_by_weather.csv"))
 S.append("\n" + fig("fig_annual_collisions.png", "Figure A. Annual collisions, 2014–2025, with the COVID-19 period shaded"))
 S.append("\n" + fig("fig_collisions_by_weather.png", "Figure B. Mean collisions per city-hour by weather and by hour of day"))
-S.append("\n" + fig("fig_wys_speed_distribution.png", "Figure C. Distribution of speeds recorded by WYS signs, 2023–2025"))
+S.append("\n" + fig("fig_wys_speed_distribution.png", f"Figure C. Distribution of speeds recorded by WYS signs, {cfg['speed_years'][0]}–{cfg['speed_years'][-1]}"))
 S.append("\n**Main EDA findings:** [2–3 sentences: unadjusted weather differences, COVID-19 drop, severity by road user]\n")
 
 # ---- 3 big data processing
@@ -169,7 +169,7 @@ if m3:
 S.append("""
 | # | Spark operations | Output | Why it matters |
 |---|---|---|---|
-| 1 | `groupBy` + window functions (cumulative sum over speed bins) + broadcast join of posted limits | sign-hour speed metrics (volume, mean, 85th percentile, share speeding) | reduces 144 M speed-bin rows to one row per sign-hour for RQ2 |
+| 1 | `groupBy` + window functions (cumulative sum over speed bins) + broadcast join of posted limits | sign-hour speed metrics (volume, mean, 85th percentile, share speeding) | reduces the raw speed-bin rows to one row per sign-hour for RQ2 |
 | 1b | inner join with the weather table, filter by sign active period | sign-hour panel | input of the speed fixed-effects model |
 | 2 | `groupBy` (date, hour) + left join to the full 105,192-hour grid | city-hour panel | input of the frequency model (RQ1); hours with no collisions kept as zeros |
 | 3 | grid-based spatial join: cell keys, cross join with 9 neighbour offsets, distance filter, `row_number` window | nearest active sign within 100/150/250/500 m for each collision | links collisions to measured speeds (RQ2) |
@@ -243,7 +243,8 @@ S.append("\n**E3 excluding 2020–2021**\n\n" + t("robustness_e3.csv"))
 # ---- 6 performance
 m2 = last_metrics("02")
 S.append("\n## 6. Big Data performance evaluation (E4 / RQ4)\n")
-S.append("""**Setup.** The same workload (raw WYS speed bins → sign-hour metrics → join with weather and matched collisions → Parquet) in pandas, DuckDB and Spark; 25/50/75/100% of the 2023–2025 data (complete months); 1/2/4/8/16 cores; all reading Parquet; 3 runs per configuration, median reported. Each run is a fresh process; peak memory includes the Spark JVM.\n""")
+y0, y1 = cfg["speed_years"][0], cfg["speed_years"][-1]
+S.append(f"""**Setup.** The same workload (raw WYS speed bins → sign-hour metrics → join with weather and matched collisions → Parquet) in pandas, DuckDB and Spark; 25/50/75/100% of the {y0}–{y1} data (complete months); 1/2/4/8/16 cores; all reading Parquet; 3 runs per configuration, median reported. Each run is a fresh process; peak memory includes the Spark JVM.\n""")
 S.append("\n**Required comparison: same operation on 50% vs 100% of the data (Spark, all cores)**\n\n" + t("e4_spark_50_vs_100.csv", index_col=None, digits=2))
 S.append("\n" + fig("fig_spark_50_vs_100.png", "Figure J. Spark execution time on 50% and 100% of the data"))
 S.append("\n**Median run time (s) by tool and data size (best core count)**\n\n" + t("e4_runtime_by_size.csv", digits=1))

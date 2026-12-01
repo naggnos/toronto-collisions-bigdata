@@ -1,6 +1,6 @@
 """E4 (RQ4): the same processing workload implemented in pandas, DuckDB and PySpark.
 
-Workload (Section VII-C): read the raw 2023-2025 WYS speed-bin records for the selected months,
+Workload (Section VII-C): read the raw WYS speed-bin records (config: speed_years) for the selected months,
 aggregate them to sign-hour speed metrics (volume, mean speed, 85th-percentile speed, share of
 vehicles at or above the posted limit), join the result with the city-hour weather table and with
 the number of collisions matched to each sign in that hour, and write the result to Parquet.

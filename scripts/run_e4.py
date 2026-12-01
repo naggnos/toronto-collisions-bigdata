@@ -113,12 +113,21 @@ def main():
         w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         if new:
             w.writeheader()
+        failed_at = {}   # (tool, cores) -> smallest fraction that failed (out of memory or timeout)
         for i, (tool, cores, frac, rep) in enumerate(todo, 1):
             print(f"[{i}/{len(todo)}] {tool:6s} cores={cores:<2d} fraction={frac:<4} repeat {rep}", flush=True)
+            if (tool, cores) in failed_at and frac >= failed_at[(tool, cores)]:
+                # Rule 1 of the selection: a tool that cannot finish a size will not finish a larger one.
+                print(f"   skipped: failed at {failed_at[(tool, cores)]:.0%} already")
+                w.writerow({"tool": tool, "cores": cores, "fraction": frac, "repeat": rep, "status": "skipped_after_failure"})
+                f.flush()
+                continue
             res = run_one(tool, cores, frac, a.timeout)
             res.update({"tool": tool, "cores": cores, "fraction": frac, "repeat": rep})
             w.writerow(res)
             f.flush()
+            if res["status"] != "ok":
+                failed_at[(tool, cores)] = min(frac, failed_at.get((tool, cores), frac))
             if res["status"] == "ok":
                 print(f"   {res['total_s']:.1f} s, peak {res['peak_mem_gb']:.2f} GB, rows_out {res['rows_out']:,}")
 

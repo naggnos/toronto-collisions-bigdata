@@ -32,15 +32,21 @@ def yearly_csv_files(cfg, years) -> list[str]:
 
 
 def extract_archive_years(cfg, years) -> list[str]:
-    """Optional 2017-2022 extension: unzip the yearly archives (some members use Deflate64, so the
-    system `unzip` is used rather than Python's zipfile)."""
+    """2017-2022: unzip the yearly archives of monthly CSV files (some members use Deflate64, so the
+    system `unzip` is used rather than Python's zipfile). Already extracted years are skipped."""
     out_dir = path(cfg, "interim", "wys_archive_csv")
     out_dir.mkdir(parents=True, exist_ok=True)
     files = []
     for y in years:
-        for z in glob.glob(str(path(cfg, "raw", "wys_stationary_detail", f"*stationary_detailed_{y}.zip"))):
-            subprocess.run(["unzip", "-o", "-j", "-q", z, "*.csv", "-d", str(out_dir)], check=True)
-        files += sorted(glob.glob(str(out_dir / f"wys_stationary_detailed_{y}*.csv")))
+        done = sorted(glob.glob(str(out_dir / f"wys_stationary_detailed_{y}*.csv")))
+        if len(done) < 12:
+            zips = glob.glob(str(path(cfg, "raw", "wys_stationary_detail", f"*stationary_detailed_{y}.zip")))
+            if not zips:
+                raise FileNotFoundError(f"no WYS archive for {y}")
+            for z in zips:
+                subprocess.run(["unzip", "-o", "-j", "-q", z, "*.csv", "-d", str(out_dir)], check=True)
+            done = sorted(glob.glob(str(out_dir / f"wys_stationary_detailed_{y}*.csv")))
+        files += done
     return files
 
 
@@ -55,14 +61,17 @@ def add_time_columns(df):
               .withColumn("month", F.month("ts")))
 
 
-def convert_to_parquet(spark, cfg, years=None, include_archive_years=()):
-    """One-off conversion (not timed): raw yearly CSV -> Parquet partitioned by year/month.
+def convert_to_parquet(spark, cfg, years=None):
+    """One-off conversion (not timed): raw CSV (yearly files from 2023, monthly files inside yearly
+    ZIP archives before that) -> Parquet partitioned by year/month.
     All later steps, including every E4 run, read this Parquet copy."""
     from pyspark.sql import functions as F
-    years = years or cfg["speed_years"]
-    files = yearly_csv_files(cfg, years) + extract_archive_years(cfg, include_archive_years)
+    years = list(years or cfg["speed_years"])
+    csv_years = [y for y in years if path(cfg, "raw", "wys_stationary_detail", f"stationary-{y}.csv").exists()]
+    zip_years = [y for y in years if y not in csv_years]
+    files = yearly_csv_files(cfg, csv_years) + extract_archive_years(cfg, zip_years)
     df = spark.read.csv(files, header=True, schema=raw_schema(), quote='"', escape='"')
-    df = add_time_columns(df).filter(F.col("year").isin(list(years) + list(include_archive_years)))
+    df = add_time_columns(df).filter(F.col("year").isin(years))
     df = df.select(*RAW_COLS, "year", "month")
     pq = str(path(cfg, "processed", "wys_raw"))
     df.repartition("year", "month").write.mode("overwrite").partitionBy("year", "month").parquet(pq)
@@ -71,7 +80,7 @@ def convert_to_parquet(spark, cfg, years=None, include_archive_years=()):
 
 def month_list(cfg, fraction: float) -> list[tuple[int, int]]:
     """Complete months used for a data fraction. Every k-th month is taken so that each subset
-    covers all seasons (25% -> every 4th month of 2023-2025)."""
+    covers all seasons and years (25% -> every 4th month of the study years)."""
     months = [(y, m) for y in cfg["speed_years"] for m in range(1, 13)]
     n = round(len(months) * fraction)
     if n >= len(months):

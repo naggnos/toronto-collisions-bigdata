@@ -116,7 +116,7 @@ python scripts/run_pipeline.py --stage report     # notebooks 02, 07 and the exp
 
 ### Notes on scope
 
-- Detailed speed analysis and E4 use the 2023–2025 WYS stationary-sign records (144.2 million rows). The raw CSV files are converted to Parquet once, and every E4 run reads the Parquet copy. The 2017–2022 archives can be added with `include_archive_years` in `src/wys.py`.
+- Detailed speed analysis and E4 use all WYS stationary-sign records from 2017 to 2025 (yearly CSV files for 2023–2025, ZIP archives of monthly files for 2017–2022). 2026 is outside the study period. The raw files are converted to Parquet once, and every E4 run reads the Parquet copy. 
 - RQ3 uses Bike Share files from 2019–2025. Part of the 2017 data has no station IDs, and the 2017–2018 files mix day/month orders.
 
 ## Reproducibility
