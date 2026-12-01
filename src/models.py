@@ -176,16 +176,22 @@ def train_torch_logistic(X_tr, y_tr, X_va, y_va, cfg, seed=42):
 
 
 # ----------------------------------------------------------------------------- fixed-effects speed model
-def twoway_demean(df: pd.DataFrame, cols: list[str], g1: str, g2: str, tol=1e-8, max_iter=100) -> pd.DataFrame:
-    """Remove sign and hour-of-week effects by alternating projections (handles unbalanced panels)."""
-    out = df[cols].astype("float64").copy()
+def twoway_demean(df: pd.DataFrame, cols: list[str], g1: str, g2: str, tol=1e-8, max_iter=200) -> pd.DataFrame:
+    """Remove sign and hour-of-week effects by alternating projections (handles unbalanced panels).
+    Uses integer group codes and np.bincount, so memory stays at about one copy of the columns."""
+    X = df[cols].to_numpy(dtype="float64", copy=True)
+    codes = [pd.factorize(df[g])[0] for g in (g1, g2)]
+    counts = [np.bincount(c).astype("float64") for c in codes]
     for _ in range(max_iter):
-        before = out.to_numpy().copy()
-        out -= out.groupby(df[g1]).transform("mean")
-        out -= out.groupby(df[g2]).transform("mean")
-        if np.max(np.abs(out.to_numpy() - before)) < tol:
+        change = 0.0
+        for c, n in zip(codes, counts):
+            for j in range(X.shape[1]):
+                m = np.bincount(c, weights=X[:, j], minlength=len(n)) / n
+                X[:, j] -= m[c]
+                change = max(change, float(np.max(np.abs(m))))
+        if change < tol:
             break
-    return out
+    return pd.DataFrame(X, columns=cols, index=df.index)
 
 
 def fe_regression(df: pd.DataFrame, y: str, x: list[str], sign="sign_id", time="hour_of_week"):

@@ -6,6 +6,7 @@
     python scripts/run_pipeline.py --stage e4         # E4 pilot + full design (several hours)
     python scripts/run_pipeline.py --stage report     # 02, 07 and results/EXPERIMENT_RECORD.md
     python scripts/run_pipeline.py --stage all        # everything above, in this order
+    python scripts/run_pipeline.py --stage analysis --start-at 05_e2_speed   # resume inside a stage
 
 Notebooks are executed in place, so their outputs (tables, figures, printed checks) are saved in the
 .ipynb files. Each step is appended to results/log/experiment_log.jsonl.
@@ -98,6 +99,7 @@ def run_e4() -> bool:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=["check", "prep", "analysis", "e4", "report", "all"], required=True)
+    ap.add_argument("--start-at", default=None, help="skip notebooks of the stage before this one, e.g. 05_e2_speed")
     a = ap.parse_args()
     cfg = load_config()
     info, problems = check_environment(cfg)
@@ -113,7 +115,10 @@ def main():
             if not run_e4():
                 sys.exit("E4 stopped; fix the error and re-run --stage e4 (finished runs are kept).")
             continue
-        for name in STAGES[stage]:
+        names = STAGES[stage]
+        if a.start_at and a.start_at in names:
+            names = names[names.index(a.start_at):]
+        for name in names:
             if not run_notebook(name):
                 sys.exit(f"Stopped at {name}. The notebook was saved with the error output.")
         if stage == "report":

@@ -42,6 +42,7 @@ def get_spark(cfg: dict | None = None, master: str | None = None,
         .master(master or s["master"])
         .config("spark.driver.memory", s["driver_memory"])
         .config("spark.sql.shuffle.partitions", str(shuffle_partitions or s["shuffle_partitions"]))
+        .config("spark.driver.maxResultSize", "8g")
         .config("spark.sql.session.timeZone", "America/Toronto")
         .config("spark.sql.ansi.enabled", "false")
         .config("spark.ui.showConsoleProgress", "false")
