@@ -56,7 +56,7 @@ spark:
 e4:
   tools: [pandas, duckdb, spark]
   fractions: [0.25, 0.5, 0.75, 1.0]
-  cores: [1, 2, 4, 8, 16]       # pandas is single-threaded and runs with 1 core only
+  cores: all                    # DuckDB and Spark use every core; pandas is single-threaded
   repeats: 3                    # median is reported
   pandas_chunksize: 5000000
 

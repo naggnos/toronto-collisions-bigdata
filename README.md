@@ -14,7 +14,7 @@ This repository implements the project proposed in Deliverable 1. We integrate T
 | RQ1 | How are rain, snow, low visibility and low temperature associated with collisions per hour and with the probability that a collision is severe (injury or fatal)? | E1 | Negative binomial (city-hour, checked against Poisson); logistic regression and gradient-boosted trees (collision) | IRR and odds ratios with 95% CI; MAE/RMSE against baselines; PR-AUC (primary), recall, F1, ROC-AUC, calibration |
 | RQ2 | Do WYS-measured speeds (85th percentile, share speeding) decrease in adverse weather, and are higher-speed sites associated with more nearby collisions? | E2 | Linear regression with sign fixed effects, SEs clustered by sign; negative binomial per sign with active-days exposure; 150 m and 250 m buffers | Change in km/h with 95% CI; IRR per km/h; sensitivity to buffer size |
 | RQ3 | Using Bike Share trips as exposure, how does the cyclist collision rate per trip vary with weather? | E3 | Negative binomial (neighbourhood-hour) with log(trips) offset, compared with a model without exposure | Cyclist collisions per 100,000 trips with 95% CI |
-| RQ4 | Which of pandas, DuckDB and PySpark is most suitable for this workload? | E4 | 3 tools × 25/50/75/100% of data × 1/2/4/8/16 cores, all reading Parquet, 3 runs each (median) | Run time, Spark start-up, peak memory, rows/s, speed-up |
+| RQ4 | Which of pandas, DuckDB and PySpark is most suitable for this workload? | E4 | 3 tools × 25/50/75/100% of data, all cores, all reading Parquet, 3 runs each (median) | Run time, Spark start-up, peak memory, rows/s |
 
 Robustness checks for E1–E3: without the 6,117 duplicate records, alternative buffer radii (100/250/500 m), and excluding the COVID-19 years (2020–2021).
 
@@ -91,7 +91,7 @@ ln -s "/path/to/existing/data/raw" data/raw      # or: export BD_RAW=/path/to/ex
 python scripts/run_pipeline.py --stage check      # Java, packages and data present?
 python scripts/run_pipeline.py --stage prep       # notebooks 00-01   (about 20 min)
 python scripts/run_pipeline.py --stage analysis   # notebooks 03-06   (about 1 h)
-python scripts/run_pipeline.py --stage e4         # E4 pilot + 132 timed runs (a few hours, resumable)
+python scripts/run_pipeline.py --stage e4         # E4 pilot + 36 timed runs (resumable)
 python scripts/run_pipeline.py --stage report     # notebooks 02, 07 and the experiment record
 ```
 

@@ -244,19 +244,19 @@ S.append("\n**E3 excluding 2020–2021**\n\n" + t("robustness_e3.csv"))
 m2 = last_metrics("02")
 S.append("\n## 6. Big Data performance evaluation (E4 / RQ4)\n")
 y0, y1 = cfg["speed_years"][0], cfg["speed_years"][-1]
-S.append(f"""**Setup.** The same workload (raw WYS speed bins → sign-hour metrics → join with weather and matched collisions → Parquet) in pandas, DuckDB and Spark; 25/50/75/100% of the {y0}–{y1} data (complete months); 1/2/4/8/16 cores; all reading Parquet; 3 runs per configuration, median reported. Each run is a fresh process; peak memory includes the Spark JVM.\n""")
+S.append(f"""**Setup.** The same workload (raw WYS speed bins → sign-hour metrics → join with weather and matched collisions → Parquet) in pandas, DuckDB and Spark; 25/50/75/100% of the {y0}–{y1} data (complete months); DuckDB and Spark on all cores, pandas single-threaded; all reading Parquet; 3 runs per configuration, median reported. Each run is a fresh process; peak memory includes the Spark JVM.\n""")
 S.append("\n**Required comparison: same operation on 50% vs 100% of the data (Spark, all cores)**\n\n" + t("e4_spark_50_vs_100.csv", index_col=None, digits=2))
 S.append("\n" + fig("fig_spark_50_vs_100.png", "Figure J. Spark execution time on 50% and 100% of the data"))
 S.append("\n**Median run time (s) by tool and data size (best core count)**\n\n" + t("e4_runtime_by_size.csv", digits=1))
 S.append("\n**Best configuration per tool at 100%**\n\n" + t("e4_summary_full_data.csv", index_col=None, digits=2))
-S.append("\n" + fig("fig_e4_performance.png", "Figure K. Run time vs data size, speed-up vs cores, and peak memory"))
+S.append("\n" + fig("fig_e4_performance.png", "Figure K. Run time and throughput vs data size, and peak memory"))
 sel = table("e4_selection.csv")
 if sel is not None:
     S.append(f"\n**Selected tool (rules from Section VI-B of the proposal):** {sel.iloc[:, 0].get('selected', '')}\n")
 if m2:
     S.append(f"\nRuns completed: {m2.get('runs_ok')} (failed or timed out: {m2.get('runs_failed')}).\n")
-S.append("\n**Analysis:** [how run time grows with data size, Spark start-up overhead, scaling with cores, memory]\n")
-S.append("\n*Deviation from Deliverable 1:* the CSV-versus-Parquet factor of E4 was dropped. The raw CSV is read only once during conversion, so all runs read Parquet.\n")
+S.append("\n**Analysis:** [how run time grows with data size, Spark start-up overhead, memory]\n")
+S.append("\n*Deviation from Deliverable 1:* the CSV-versus-Parquet and the 1/2/4/8/16-core factors of E4 were dropped. The raw CSV is read only once during conversion, so all runs read Parquet, and all runs use every core, as the tools are normally used.\n")
 
 # ---- 7 results & discussion
 S.append("\n## 7. Results and discussion\n")

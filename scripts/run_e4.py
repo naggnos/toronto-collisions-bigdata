@@ -7,7 +7,7 @@ Spark JVM is included in the peak-memory figure.
 Usage:
     python scripts/run_e4.py                      # full design from config.yaml (resumable)
     python scripts/run_e4.py --pilot              # one-month pilot (25% is the smallest real subset)
-    python scripts/run_e4.py --tools duckdb spark --fractions 0.25 0.5 --cores 1 4
+    python scripts/run_e4.py --tools duckdb spark --fractions 0.25 0.5
 Results are appended to results/e4/runs.csv; finished configurations are skipped on re-run.
 """
 from __future__ import annotations
@@ -79,14 +79,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tools", nargs="+", default=e["tools"])
     ap.add_argument("--fractions", nargs="+", type=float, default=e["fractions"])
-    ap.add_argument("--cores", nargs="+", type=int, default=e["cores"])
+    all_cores = psutil.cpu_count(logical=True)
+    default_cores = [all_cores] if e["cores"] == "all" else e["cores"]
+    ap.add_argument("--cores", nargs="+", type=int, default=default_cores)
     ap.add_argument("--repeats", type=int, default=e["repeats"])
     ap.add_argument("--timeout", type=int, default=3600, help="seconds per run")
-    ap.add_argument("--pilot", action="store_true", help="smallest fraction, 1 repeat, cores 1 and max")
+    ap.add_argument("--pilot", action="store_true", help="smallest fraction, 1 repeat")
     ap.add_argument("--out", default=str(path(cfg, "e4", "runs.csv")))
     a = ap.parse_args()
     if a.pilot:
-        a.fractions, a.repeats, a.cores = [min(a.fractions)], 1, [1, max(a.cores)]
+        a.fractions, a.repeats = [min(a.fractions)], 1
         a.out = str(path(cfg, "e4", "pilot.csv"))
 
     out = Path(a.out)
@@ -101,10 +103,10 @@ def main():
 
     configs = []
     for rep in range(1, a.repeats + 1):          # repeats are interleaved, not run back to back
-        for tool, frac, cores in itertools.product(a.tools, a.fractions, a.cores):
-            if tool == "pandas" and cores != 1:
-                continue
-            configs.append((tool, cores, frac, rep))
+        for tool, frac in itertools.product(a.tools, a.fractions):
+            # pandas has no built-in parallelism, so it always runs on one core
+            for cores in ([1] if tool == "pandas" else a.cores):
+                configs.append((tool, cores, frac, rep))
     todo = [c for c in configs if c not in done]
     print(f"{len(configs)} runs in design, {len(todo)} to do -> {out}")
 

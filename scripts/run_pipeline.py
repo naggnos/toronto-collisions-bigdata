@@ -3,7 +3,7 @@
     python scripts/run_pipeline.py --stage check      # environment check only (Java, packages, data)
     python scripts/run_pipeline.py --stage prep       # 00, 01
     python scripts/run_pipeline.py --stage analysis   # 03, 04, 05, 06
-    python scripts/run_pipeline.py --stage e4         # E4 pilot + full design (several hours)
+    python scripts/run_pipeline.py --stage e4         # E4 pilot + full design (36 runs)
     python scripts/run_pipeline.py --stage report     # 02, 07 and results/EXPERIMENT_RECORD.md
     python scripts/run_pipeline.py --stage all        # everything above, in this order
     python scripts/run_pipeline.py --stage analysis --start-at 05_e2_speed   # resume inside a stage
