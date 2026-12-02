@@ -1,0 +1,3 @@
+fraction,rows_in,total_s,workload_s,spark_startup_s,peak_mem_gb,rows_per_s
+0.5,139194647,31.38,29.62,1.82,27.26,4435423.09
+1.0,274838216,53.62,50.84,1.8,27.41,5125680.12

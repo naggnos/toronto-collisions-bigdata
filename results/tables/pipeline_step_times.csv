@@ -1,0 +1,7 @@
+,seconds
+1 sign-hour aggregation,51.9
+1b sign-hour x weather join,10.9
+2 city-hour panel,1.1
+3 spatial join (4 radii),4.0
+4 sign-level tables,9.8
+5 Bike Share trips -> neighbourhood-hour,15.4

@@ -1,0 +1,11 @@
+hypothesis,quantity,estimate,95% CI,verdict
+H1,IRR rain (frequency),1.164,"[1.147, 1.181]",supported
+H1,IRR snow (frequency),1.234,"[1.213, 1.255]",supported
+H1,OR rain (severity),1.067,"[1.031, 1.104]",supported
+H1,OR snow (severity),0.97,"[0.931, 1.011]",not supported
+H2,rain: change in 85th-pct speed (km/h),-0.736,"[-0.801, -0.671]",supported
+H2,snow: change in 85th-pct speed (km/h),-2.024,"[-2.084, -1.964]",supported
+H2,rain: change in share speeding (pp),-1.285,"[-1.426, -1.144]",supported
+H2,snow: change in share speeding (pp),-4.852,"[-5.050, -4.654]",supported
+H3,rain: total cyclist collisions (no exposure),0.992,"[0.862, 1.142]",not supported
+H3,rain: cyclist collisions per trip,1.192,"[1.031, 1.378]",supported

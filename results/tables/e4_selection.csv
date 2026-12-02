@@ -1,0 +1,4 @@
+,0
+selected,duckdb
+rule1,"pandas, duckdb, spark"
+gap_first_second,2.956

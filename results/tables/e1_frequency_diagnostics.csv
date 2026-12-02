@@ -1,0 +1,11 @@
+,value
+Poisson Pearson dispersion,2.03501050848344
+NB alpha,0.1070049310356652
+AIC Poisson,552593.5201470095
+AIC NB,528096.5163137049
+AIC NB time-only,532726.3936917216
+LR NB vs Poisson,24499.003833304625
+p,0.0
+LR weather terms (NB vs NB time-only),4649.87737801671
+df,10.0
+p ,0.0

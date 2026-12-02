@@ -1,0 +1,5 @@
+,estimate,ci_low,ci_high,verdict (expected < 0)
+rain: change in 85th-pct speed (km/h),-0.7357583908495994,-0.800929156710272,-0.6705876249889268,supported
+snow: change in 85th-pct speed (km/h),-2.0239287036832114,-2.084243980405279,-1.963613426961144,supported
+rain: change in share speeding (pp),-1.2845946520208387,-1.4255866435499374,-1.14360266049174,supported
+snow: change in share speeding (pp),-4.852089989037241,-5.049694737133475,-4.654485240941007,supported

@@ -1,0 +1,9 @@
+{
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "processor": "arm",
+  "physical_cores": 18,
+  "logical_cores": 18,
+  "memory_gb": 51.5,
+  "python": "3.13.14"
+}

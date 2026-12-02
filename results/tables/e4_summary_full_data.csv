@@ -1,0 +1,4 @@
+tool,cores,total_s,spark_startup_s,peak_mem_gb,rows_per_s
+duckdb,18,13.56,0.0,28.27,20274890.24
+spark,18,53.62,1.8,27.41,5125680.12
+pandas,1,205.11,0.0,28.7,1339957.98

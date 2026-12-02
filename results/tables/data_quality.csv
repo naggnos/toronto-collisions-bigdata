@@ -1,0 +1,7 @@
+issue,value
+1 missing coordinates,"129,174 (16.3%)"
+2 severe share,13.7%
+2 located duplicates,"5,896"
+3 distinct located points,"18,526 points for 661,595 records"
+5 DST transition hours flagged,24
+4 hours with precipitation from fallback station,942
