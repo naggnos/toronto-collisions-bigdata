@@ -36,9 +36,9 @@ pd.set_option("display.width", 160, "display.max_columns", 20)
 
 
 # ----------------------------------------------------------------------------- helpers
-def header(n, title, speaker, minutes):
+def header(n, title, speaker):
     print("\n" + "=" * 78)
-    print(f"{B}{CYAN}STEP {n} · {title}{RST}   {DIM}({speaker}, ~{minutes} min){RST}")
+    print(f"{B}{CYAN}STEP {n} · {title}{RST}   {DIM}({speaker}){RST}")
     print("=" * 78)
 
 
@@ -94,7 +94,7 @@ def table(name, **kw):
 
 # ----------------------------------------------------------------------------- steps
 def step1_intro():
-    header(1, "Introduction", "Gan", 0.7)
+    header(1, "Introduction", "Gan")
     say("Project: weather, operating speed, exposure and collisions in Toronto, 2014–2025",
         "Primary question: how is weather linked to collision frequency and severity,",
         "  and do measured speeds and travel exposure explain it?",
@@ -109,7 +109,7 @@ def step1_intro():
 
 
 def step2_data():
-    header(2, "Repository and data preparation", "Gan", 1.3)
+    header(2, "Repository and data preparation", "Gan")
     say("Public GitHub repo: src/ modules, 8 notebooks with outputs, one-command pipeline",
         "Every raw file checked against the download manifest (size + SHA-256)",
         "Cleaning reproduces every figure from Deliverable 1")
@@ -135,7 +135,7 @@ def step2_data():
 
 
 def step3_spark():
-    header(3, "LIVE: Big Data processing with Spark", "Gan", 2.5)
+    header(3, "LIVE: Big Data processing with Spark", "Gan")
     say("Spark 4 in local mode on all cores; input = 275 M speed-bin rows in Parquet",
         "groupBy (sign, date, hour, speed bin) → window function: cumulative sum → 85th percentile",
         "broadcast join of posted limits → share of vehicles speeding",
@@ -157,7 +157,7 @@ def step3_spark():
     raw = spark.read.parquet(str(PROC / "wys_raw"))
     raw.select("sign_id", "datetime_bin", "speed_bin", "volume").show(5, truncate=False)
 
-    if pause("Enter = run the aggregation live (about a minute; switch to the Spark UI)"):
+    if pause("Enter = run the aggregation live (switch to the Spark UI)"):
         out = str(path(CFG, "interim", "demo_sign_hour"))
         with timed("Spark: 275 M speed-bin rows → sign-hour speed metrics"):
             wys.sign_hour_metrics(raw.drop("year", "month"), loc_sdf).write.mode("overwrite").parquet(out)
@@ -188,7 +188,7 @@ def step3_spark():
 
 
 def step4_e4():
-    header(4, "LIVE: E4 tool comparison (RQ4)", "Gan", 1.5)
+    header(4, "LIVE: E4 tool comparison (RQ4)", "Gan")
     say("Same workload in pandas, DuckDB and Spark: aggregate → join weather + collisions → Parquet",
         "Live on 25% of the data (68 M rows); the outputs must be identical")
     results = {}
@@ -227,7 +227,7 @@ def step4_e4():
 
 
 def step5_models():
-    header(5, "Models and results: RQ1 (E1)", "Mingye", 2.5)
+    header(5, "Models and results: RQ1 (E1)", "Mingye")
     say("Counts are over-dispersed → negative binomial, not Poisson",
         "Controls: hour, day, month, year, holidays, school days, daylight, COVID-19")
     from src import models as M
@@ -271,7 +271,7 @@ def step5_models():
 
 
 def step6_rq23():
-    header(6, "Results: RQ2 (speed) and RQ3 (exposure)", "Mingye", 1.5)
+    header(6, "Results: RQ2 (speed) and RQ3 (exposure)", "Mingye")
     say("RQ2: 28.7 M sign-hours, 1,160 signs; sign and hour-of-week fixed effects, SEs clustered by sign")
     fe = table("e2_speed_fe.csv", index_col=[0, 1])
     if fe is not None:
@@ -291,7 +291,7 @@ def step6_rq23():
 
 
 def step7_close():
-    header(7, "Hypotheses, limitations and task distribution", "Mingye, then both", 1.5)
+    header(7, "Hypotheses, limitations and task distribution", "Mingye, then both")
     hs = table("hypotheses_summary.csv")
     if hs is not None:
         show(hs.set_index(["hypothesis", "quantity"]), "Hypotheses H1–H3 (95% CI rule from Deliverable 1)")
