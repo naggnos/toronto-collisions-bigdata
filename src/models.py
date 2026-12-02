@@ -131,7 +131,7 @@ def best_f1_threshold(y, p) -> float:
     return float(th[np.nanargmax(f1[:-1])])
 
 
-def train_torch_logistic(X_tr, y_tr, X_va, y_va, cfg, seed=42):
+def train_torch_logistic(X_tr, y_tr, X_va, y_va, cfg, seed=42, on_epoch=None):
     """Logistic regression in PyTorch: one linear layer + BCEWithLogitsLoss with pos_weight for the
     class imbalance, Adam optimiser, early stopping on validation PR-AUC."""
     import torch
@@ -165,6 +165,8 @@ def train_torch_logistic(X_tr, y_tr, X_va, y_va, cfg, seed=42):
             pv = torch.sigmoid(model(xv).squeeze(1)).numpy()
         ap = average_precision_score(y_va, pv)
         history.append({"epoch": epoch + 1, "train_loss": total / len(xt), "val_pr_auc": ap})
+        if on_epoch is not None:          # optional progress callback (used by the live demo)
+            on_epoch(history[-1])
         if ap > best:
             best, best_state = ap, {k: v.clone() for k, v in model.state_dict().items()}
     model.load_state_dict(best_state)

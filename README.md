@@ -108,7 +108,15 @@ python scripts/run_pipeline.py --stage report     # notebooks 02, 07 and the exp
 | `06_e3_exposure` | **E3**: cyclist collisions per trip | §5 |
 | `07_robustness` | robustness checks; hypotheses H1–H4 | §5, §7 |
 
-### 5. Experiment record
+### 5. Live demonstration
+
+```bash
+python scripts/demo.py          # step-by-step live demo: press Enter to go on, s + Enter to skip a live run
+```
+
+Runs parts of the implementation live on the full data (manifest check, Spark aggregation with the Spark UI, spatial join, E4 on 25% of the data, negative binomial fit, PyTorch training) and opens the matching figures. Run the pipeline once before.
+
+### 6. Experiment record
 
 - `results/log/experiment_log.jsonl`: one line per run (time, git commit, step, duration, key metrics, outputs)
 - `results/EXPERIMENT_RECORD.md`: the record organised by the Deliverable 2 sections, rebuilt with `python scripts/make_experiment_record.py`
