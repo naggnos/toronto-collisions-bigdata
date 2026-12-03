@@ -14,6 +14,7 @@ CALENDAR_TERMS = ["C(hour)", "C(dow)", "C(month)", "C(year)", "holiday", "school
 
 
 def formula(y: str, terms: list[str]) -> str:
+    """Build a patsy formula string, e.g. formula("collisions", ["rain", "snow"]) -> "collisions ~ rain + snow"."""
     return f"{y} ~ " + " + ".join(terms)
 
 
@@ -75,11 +76,14 @@ def ratio_table(res, prefix_filter=None, exclude_prefixes=("C(hour", "C(dow", "C
 
 
 def hour_of_week_baseline(train: pd.DataFrame, test: pd.DataFrame, y: str) -> np.ndarray:
+    """Simple baseline: predict each test hour with the training mean for the same hour of the week (0-167)."""
     means = train.groupby("hour_of_week")[y].mean()
     return test["hour_of_week"].map(means).to_numpy()
 
 
 def mae_rmse(y, yhat) -> dict:
+    """Mean absolute error and root mean squared error. RMSE gives more weight to large errors,
+    so it rewards a model that does well in the busy hours with many collisions."""
     e = np.asarray(y) - np.asarray(yhat)
     return {"MAE": float(np.mean(np.abs(e))), "RMSE": float(np.sqrt(np.mean(e ** 2)))}
 
@@ -111,11 +115,15 @@ def severity_design(df: pd.DataFrame, numeric=SEVERITY_NUMERIC, categ=SEVERITY_C
 
 
 def split_by_year(df: pd.DataFrame, cfg) -> dict:
+    """Time-based split from config (train 2014-2022, validation 2023, test 2024-2025).
+    Splitting by year, not at random, means the model is always tested on later years than it was trained on."""
     s = cfg["split"]
     return {k: df[df["year"].between(*s[k])] for k in ("train", "val", "test")}
 
 
 def classification_metrics(y, p, threshold) -> dict:
+    """Metrics for the severity models. PR-AUC is the main metric because only about 15% of collisions are
+    severe: accuracy would look high even for a model that never predicts a severe collision."""
     from sklearn.metrics import (average_precision_score, f1_score, precision_score, recall_score,
                                  roc_auc_score)
     yhat = (p >= threshold).astype(int)
@@ -125,6 +133,8 @@ def classification_metrics(y, p, threshold) -> dict:
 
 
 def best_f1_threshold(y, p) -> float:
+    """Probability cut-off that gives the highest F1 score. It is chosen on the validation year (2023) only,
+    so the test years are not used for any tuning."""
     from sklearn.metrics import precision_recall_curve
     pr, rc, th = precision_recall_curve(y, p)
     f1 = 2 * pr * rc / np.clip(pr + rc, 1e-12, None)
