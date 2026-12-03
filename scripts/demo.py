@@ -163,9 +163,15 @@ def step3_spark():
             wys.sign_hour_metrics(raw.drop("year", "month"), loc_sdf).write.mode("overwrite").parquet(out)
         sh = spark.read.parquet(out)
         print(f"  {B}{sh.count():,} sign-hours{RST}")
-        sh.orderBy(F.desc("volume")).select("sign_id", "date", "hour", "volume", F.round("mean_speed", 1).alias("mean_kmh"),
-                                            F.round("p85_speed", 1).alias("p85_kmh"),
-                                            F.round("share_speeding", 3).alias("share_speeding"), "speed_limit").show(5)
+        # Example output: one ordinary sign on a school-day morning (Wed 23 Oct 2024, 7-11 am)
+        day = sh.filter((F.col("date") == F.lit("2024-10-23").cast("date")) & F.col("hour").between(7, 11)
+                        & F.col("volume").between(20, 1500) & F.col("speed_limit").isNotNull())
+        pick = day.groupBy("sign_id").count().filter("count = 5").orderBy("sign_id").first()
+        example = day.filter(F.col("sign_id") == pick["sign_id"]) if pick else sh.limit(5)
+        print(f"  Example: sign {pick['sign_id'] if pick else ''}, Wednesday 23 October 2024, 7-11 am")
+        example.orderBy("hour").select("sign_id", "date", "hour", "volume", F.round("mean_speed", 1).alias("mean_kmh"),
+                                       F.round("p85_speed", 1).alias("p85_kmh"),
+                                       F.round("share_speeding", 3).alias("share_speeding"), "speed_limit").show(5)
 
     if pause("Enter = live spatial join: collisions → nearest active sign within 150 m"):
         say("Points projected to metres, binned into 150 m grid cells",
