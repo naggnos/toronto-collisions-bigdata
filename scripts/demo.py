@@ -1,4 +1,4 @@
-"""One-command live demonstration of the project, for the recorded viva.
+
 
     python scripts/demo.py              # step by step: press Enter to go on
     python scripts/demo.py --auto       # no pauses (rehearsal / test)
